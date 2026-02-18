@@ -37,6 +37,8 @@ import { buildFileTable, buildFileTableFromHetBet, applyFileNames } from '../tab
 import { parseListfile, parseAttributes, type FileAttributes } from './listfile';
 import { MpqFile } from '../file/mpq-file';
 
+type BinaryInput = Buffer | Uint8Array | ArrayBuffer;
+
 export class MpqArchive {
   private stream: FileStream;
   private header: MpqHeader;
@@ -72,7 +74,24 @@ export class MpqArchive {
    */
   static open(path: string, options?: OpenArchiveOptions): MpqArchive {
     const stream = FileStream.open(path);
+    return MpqArchive.openFromStream(stream, options);
+  }
 
+  /**
+   * Open an MPQ archive from in-memory binary data.
+   *
+   * This API works in both Node.js and browser runtimes.
+   *
+   * @param data - MPQ binary contents
+   * @param options - Open options
+   * @returns MpqArchive instance
+   */
+  static openFromBuffer(data: BinaryInput, options?: OpenArchiveOptions): MpqArchive {
+    const stream = FileStream.fromBuffer(data);
+    return MpqArchive.openFromStream(stream, options);
+  }
+
+  private static openFromStream(stream: FileStream, options?: OpenArchiveOptions): MpqArchive {
     try {
       const noHeaderSearch = options?.noHeaderSearch ?? false;
       const { header, headerOffset } = findHeader(stream, noHeaderSearch);

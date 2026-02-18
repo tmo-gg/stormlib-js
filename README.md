@@ -69,6 +69,22 @@ for (const entry of results) {
 archive.close();
 ```
 
+Browser or in-memory usage:
+
+```typescript
+import { MpqArchive } from 'stormlib-js/browser';
+
+const file = input.files?.[0];
+if (!file) throw new Error('No file selected');
+
+const arrayBuffer = await file.arrayBuffer();
+const archive = MpqArchive.openFromBuffer(arrayBuffer);
+const war3mapJ = archive.extractFile('war3map.j');
+archive.close();
+```
+
+`stormlib-js/browser` is browser-safe and does not include Node `fs` loading code.
+
 ## API
 
 ### `MpqArchive`
@@ -78,6 +94,8 @@ The main class for working with MPQ archives.
 #### `MpqArchive.open(path, options?)`
 
 Opens an MPQ archive from a file path.
+
+> In `stormlib-js/browser`, `MpqArchive.open()` throws by design. Use `openFromBuffer()`.
 
 ```typescript
 const archive = MpqArchive.open('archive.mpq');
@@ -89,6 +107,17 @@ const archive = MpqArchive.open('archive.mpq', {
   noHeaderSearch: false, // Don't search for MPQ header (assume offset 0)
   forceMpqV1: false,    // Force reading as MPQ V1
 });
+```
+
+#### `MpqArchive.openFromBuffer(data, options?)`
+
+Opens an MPQ archive from in-memory binary data (`ArrayBuffer`, `Uint8Array`, or `Buffer`).
+
+```typescript
+import { MpqArchive } from 'stormlib-js/browser';
+
+const arrayBuffer = await file.arrayBuffer();
+const archive = MpqArchive.openFromBuffer(arrayBuffer);
 ```
 
 #### `archive.hasFile(name)`
